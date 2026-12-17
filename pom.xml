@@ -11,7 +11,7 @@
 
 	<groupId>net.imglib2</groupId>
 	<artifactId>imglib2-appose-utils</artifactId>
-	<version>0.1.0-SNAPSHOT</version>
+	<version>0.1.0</version>
 
 	<name>ImgLib2 Appose Utils</name>
 	<description>Utilities for running Python tools in resident Appose workers, with ImgLib2 shared-memory image exchange.</description>
@@ -59,7 +59,7 @@
 	<scm>
 		<connection>scm:git:https://github.com/imglib/imglib2-appose-utils</connection>
 		<developerConnection>scm:git:git@github.com:imglib/imglib2-appose-utils</developerConnection>
-		<tag>HEAD</tag>
+		<tag>imglib2-appose-utils-0.1.0</tag>
 		<url>https://github.com/imglib/imglib2-appose-utils</url>
 	</scm>
 	<issueManagement>
