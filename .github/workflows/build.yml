@@ -19,7 +19,8 @@ jobs:
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          java-version: '8'
+        with:
+          java-version: '21'
           distribution: 'zulu'
           cache: 'maven'
       - name: Set up CI environment
