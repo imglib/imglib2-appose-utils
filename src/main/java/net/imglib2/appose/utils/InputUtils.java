@@ -7,7 +7,7 @@ import net.imglib2.RandomAccessibleInterval;
 import net.imglib2.view.Views;
 
 /**
- * Soem utility methods for input handling.
+ * Some utility methods for input handling.
  */
 public final class InputUtils
 {
