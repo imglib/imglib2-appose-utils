@@ -28,6 +28,8 @@
  */
 package net.imglib2.appose.utils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -47,6 +49,7 @@ import net.imglib2.Dimensions;
 import net.imglib2.RandomAccessibleInterval;
 import net.imglib2.appose.NDArrays;
 import net.imglib2.appose.ShmImg;
+import net.imglib2.img.Img;
 import net.imglib2.img.array.ArrayImg;
 import net.imglib2.img.array.ArrayImgFactory;
 import net.imglib2.type.NativeType;
@@ -293,7 +296,6 @@ public final class ResidentTool implements AutoCloseable
 	 * @throws IllegalStateException
 	 *             if the tool has not run yet, or the output is not an image.
 	 */
-	@SuppressWarnings( "unchecked" )
 	public < R extends NativeType< R > > ArrayImg< R, ? > takeOutput( final String name )
 	{
 		requireRan();
@@ -301,6 +303,44 @@ public final class ResidentTool implements AutoCloseable
 		if ( !( output instanceof NDArray ) )
 			throw new IllegalStateException( "The tool did not return '" + name + "' as an image." );
 		final NDArray nda = ( NDArray ) output;
+		return safeCopy( nda );
+	}
+
+	public < R extends NativeType< R > > List< Img< R > > takeListOutput( final String name )
+	{
+		requireRan();
+		final Object output = lastOutputs.get( name );
+		if ( !( output instanceof Iterable ) )
+			throw new IllegalStateException( "The tool did not return '" + name + "' as a list of images." );
+
+		final Iterable< ? > iterable = ( Iterable< ? > ) output;
+		final List< Img< R > > list = new ArrayList<>();
+		for ( final Object o : iterable )
+		{
+			if ( !( o instanceof NDArray ) )
+				throw new IllegalStateException( "The tool did not return '" + name + "' as a list of images. "
+						+ "One element is a " + o.getClass().getName() );
+			final NDArray nda = ( NDArray ) o;
+			list.add( safeCopy( nda ) );
+		}
+		return list;
+	}
+
+	/**
+	 * Copies the pixels of the given NDArray into a new {@link ArrayImg}, which
+	 * is returned. The NDArray is closed and unlinked from shared memory right
+	 * after, so that the shared memory is reclaimed even if the worker process
+	 * keeps a stale mapping to it.
+	 * 
+	 * @param <R>
+	 *            the pixel type of the returned image.
+	 * @param nda
+	 *            the NDArray to copy.
+	 * @return a new image with the pixels of the NDArray.
+	 */
+	private static final < R extends NativeType< R > > ArrayImg< R, ? > safeCopy( final NDArray nda )
+	{
+		@SuppressWarnings( "unchecked" )
 		final ArrayImg< R, ? > source = ( ArrayImg< R, ? > ) NDArrays.asArrayImg( nda );
 		final ArrayImg< R, ? > copy = new ArrayImgFactory<>( source.randomAccess().get() )
 				.create( Intervals.dimensionsAsLongArray( source ) );
