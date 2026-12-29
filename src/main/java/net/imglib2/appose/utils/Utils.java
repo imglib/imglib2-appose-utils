@@ -28,7 +28,14 @@
  */
 package net.imglib2.appose.utils;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.HashMap;
+import java.util.Map;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class Utils
 {
@@ -84,5 +91,56 @@ public class Utils
 		{
 			return false;
 		}
+	}
+
+	public static String getCudaVersion()
+	{
+		if ( getOperatingSystem() == OperatingSystem.MACOS )
+			return null;
+		try
+		{
+			final ProcessBuilder pb = new ProcessBuilder( "nvidia-smi" );
+			pb.redirectErrorStream( true );
+			final Process process = pb.start();
+			final StringBuilder output = new StringBuilder();
+			try (BufferedReader reader = new BufferedReader(
+					new InputStreamReader( process.getInputStream() ) ))
+			{
+				String line;
+				while ( ( line = reader.readLine() ) != null )
+					output.append( line ).append( "\n" );
+			}
+			process.waitFor();
+			// nvidia-smi header contains e.g. "CUDA Version: 12.6"
+			final Matcher m = Pattern
+					.compile( "CUDA Version:\\s*(\\d+\\.\\d+)" )
+					.matcher( output );
+			if ( m.find() )
+				return mapCudaVersion( m.group( 1 ) );
+		}
+		catch ( final IOException | InterruptedException e )
+		{
+			// nvidia-smi not found or failed — CUDA not available
+		}
+		return null;
+	}
+
+	
+		/**
+	 * Maps a raw CUDA version string to the pixi environment suffix using
+	 *
+	 * @return the mapped suffix, or {@code null} if the version is not
+	 *         recognized.
+	 */
+	private static String mapCudaVersion( final String rawVersion )
+	{
+		final Map< String, String > CUDA_VERSION_MAP = new HashMap<>();
+		CUDA_VERSION_MAP.put( "12", "126" );
+		CUDA_VERSION_MAP.put( "13", "130" );
+
+		// Only pass the major version (e.g. "12" from "12.6") to the map, as
+		// minor versions are not distinguished in the pixi environments.
+		final String majorVersion = rawVersion.split( "\\." )[ 0 ];
+		return CUDA_VERSION_MAP.get( majorVersion );
 	}
 }
