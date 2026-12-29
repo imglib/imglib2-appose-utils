@@ -33,7 +33,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.HashMap;
 import java.util.Map;
-
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -56,7 +55,7 @@ public class Utils
 		WINDOWS, LINUX, MACOS, UNKNOWN
 	}
 
-	private static OperatingSystem getOperatingSystem()
+	public static OperatingSystem getOperatingSystem()
 	{
 		final String os = System.getProperty( "os.name" ).toLowerCase();
 
